@@ -1,0 +1,371 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f7fb">
+<meta name="description" content="在浏览器本地生成随机密码，无需安装或联网。">
+<title>随机密码生成器</title>
+<style>
+:root{color-scheme:light;--ink:#18243a;--muted:#748096;--line:#e4eaf2;--accent:#4b63e6;--accent-dark:#354dc7;--green:#21845e}
+*{box-sizing:border-box}
+body{margin:0;min-width:320px;min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 86% 4%,#dfe5ff 0,transparent 30rem),#f4f7fb;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+.page{width:min(100% - 36px,980px);margin:auto;padding:34px 0 28px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:48px}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:750}
+.brand-icon{display:grid;width:36px;height:36px;place-items:center;color:#fff;border-radius:11px;background:linear-gradient(145deg,#7185f3,#435cdb);box-shadow:0 7px 16px #4b63e633}
+.privacy{display:flex;align-items:center;gap:8px;padding:8px 12px;color:#477660;border:1px solid #d7eadf;border-radius:999px;background:#ffffffc9;font-size:12px;font-weight:650}
+.dot{width:7px;height:7px;border-radius:50%;background:#36a477;box-shadow:0 0 0 3px #36a47720}
+.intro{text-align:center;margin:0 auto 31px}
+.eyebrow{margin:0 0 12px;color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.14em}
+h1{margin:0;font-size:clamp(32px,5vw,45px);line-height:1.15;letter-spacing:-.05em}
+.intro p:last-child{max-width:500px;margin:14px auto 0;color:var(--muted);font-size:14px;line-height:1.75}
+.card{display:grid;grid-template-columns:1.04fr .96fr;overflow:hidden;border:1px solid #e1e7f0;border-radius:22px;background:#fff;box-shadow:0 18px 55px #22355b17}
+.settings,.result{padding:clamp(24px,4vw,38px)}
+.settings{border-right:1px solid var(--line)}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:26px}
+h2{margin:0;font-size:17px;letter-spacing:-.02em}
+.tag{padding:6px 9px;color:#69758a;border:1px solid var(--line);border-radius:7px;background:#fafbfd;font-size:11px;font-weight:650;white-space:nowrap}
+.label{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:13px;font-weight:700}
+.number-wrap{display:flex;align-items:baseline;gap:5px;color:var(--accent)}
+#length-number{width:46px;padding:0;border:0;outline:0;background:transparent;color:inherit;text-align:right;font-size:21px;font-weight:750}
+.number-wrap span{color:var(--muted);font-size:12px;font-weight:550}
+input[type=range]{display:block;width:100%;height:5px;margin:0;accent-color:var(--accent);cursor:pointer}
+.range-ends{display:flex;justify-content:space-between;margin-top:8px;color:#8994a5;font-size:11px}
+.subheading{margin:27px 0 12px;font-size:13px;font-weight:700}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.option{display:flex;min-height:47px;align-items:center;gap:9px;padding:0 11px;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:.15s}
+.option:hover,.option:has(input:checked){border-color:#c4cdff;background:#f8f9ff}
+.option input,.toggle input{width:16px;height:16px;margin:0;accent-color:var(--accent);cursor:pointer}
+.option span{font-size:12px;font-weight:650}
+.option small{margin-left:auto;color:#8792a4;font-size:10px}
+.toggle{display:flex;align-items:center;gap:9px;margin-top:16px;color:#536075;font-size:12px;cursor:pointer}
+.primary,.copy{display:flex;width:100%;min-height:47px;align-items:center;justify-content:center;gap:9px;border:0;border-radius:10px;font-size:13px;font-weight:730;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s}
+.primary{margin-top:26px;color:#fff;background:var(--accent);box-shadow:0 8px 18px #4b63e633}
+.primary:hover{background:var(--accent-dark);box-shadow:0 10px 22px #4b63e642;transform:translateY(-1px)}
+.primary:active,.copy:active{transform:translateY(1px)}
+.result{display:flex;flex-direction:column;background:linear-gradient(155deg,#fff,#fbfcff)}
+.result .heading{margin-bottom:27px}
+.result-label{margin:0 0 10px;color:var(--muted);font-size:12px;font-weight:650}
+.password-box{display:flex;min-height:88px;align-items:center;padding:17px 15px;border:1px solid #e0e6f1;border-radius:12px;background:#f8faff}
+#password{width:100%;padding:0;border:0;outline:0;background:transparent;color:#25334e;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:clamp(15px,2vw,18px);font-weight:650;letter-spacing:.01em;overflow-wrap:anywhere;user-select:all}
+.password-box:focus-within{border-color:#aebaff;box-shadow:0 0 0 3px #4b63e614}
+.copy{min-height:44px;margin-top:12px;color:var(--accent-dark);border:1px solid #dbe1ff;background:#edf0ff}
+.copy:hover{background:#e4e8ff}.copy:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;margin-top:26px}
+.actions .primary{margin-top:0}
+.secondary-action{display:flex;width:100%;min-height:47px;align-items:center;justify-content:center;margin-top:10px;padding:0 10px;color:#4655a6;border:1px solid #dbe1ff;border-radius:10px;background:#f7f8ff;font-size:12px;font-weight:730;cursor:pointer}
+.secondary-action:hover{background:#edf0ff}
+.list-card .secondary-action{width:auto;min-width:84px;min-height:38px;margin:0;font-size:12px}
+.list-card{margin-top:18px;padding:24px 28px;border:1px solid #e1e7f0;border-radius:16px;background:#fff;box-shadow:0 10px 32px #22355b0c}
+.list-card .heading{margin-bottom:16px}
+.password-list{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.password-list li{display:flex;min-width:0;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fbfcff}
+.password-entry-text{min-width:0;color:#25334e;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:13px;overflow-wrap:anywhere;user-select:all}
+.list-copy{width:auto;min-height:34px;flex:none;margin:0;padding:0 12px;font-size:12px}
+.empty-list{margin:0;color:var(--muted);font-size:12px}
+.local-note{margin:9px 0 0;color:#7d899a;font-size:11px;line-height:1.65;text-align:center}
+.strength{margin-top:27px;padding-top:21px;border-top:1px solid var(--line)}
+.strength-top{display:flex;justify-content:space-between;margin-bottom:11px;color:#58657a;font-size:12px}
+#strength-status{color:var(--green);font-weight:750}
+.strength-overview{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}
+.strength-summary{display:flex;flex-direction:column;gap:4px;color:#58657a;font-size:12px}
+.strength-summary #strength-status{color:var(--green);font-weight:750}
+#crack-time{color:#354dc7;font-size:14px;font-weight:750}
+.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.meter i{height:5px;border-radius:99px;background:#e8edf4}
+.meter[data-level="1"] i:nth-child(-n+1){background:#e7a449}
+.meter[data-level="2"] i:nth-child(-n+2){background:#e3c448}
+.meter[data-level="3"] i:nth-child(-n+3){background:#75b979}
+.meter[data-level="4"] i:nth-child(-n+4){background:#32a978}
+#strength-note{min-height:34px;margin:11px 0 0;color:#8691a2;font-size:11px;line-height:1.6}
+#message{min-height:18px;margin:8px 0 0;color:#b54b43;font-size:11px;line-height:1.5}
+.footnote{display:flex;justify-content:center;gap:8px;margin:20px 0 0;color:#7d899a;font-size:11px;line-height:1.65;text-align:center}
+.footnote svg{flex:none;color:#6b8c7c}
+:focus-visible{outline:3px solid #4b63e647;outline-offset:3px}
+@media(max-width:700px){.page{width:min(100% - 28px,520px);padding-top:22px}.topbar{margin-bottom:38px}.card{grid-template-columns:1fr}.settings{border-right:0;border-bottom:1px solid var(--line)}.intro p:last-child{font-size:14px}}
+@media(max-width:390px){.page{width:min(100% - 22px,520px)}.settings,.result{padding:22px 18px}.privacy{padding:7px 9px;font-size:10px}.option{padding:0 8px}.option span{font-size:11px}}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10M6.5 10h11a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-7A1.5 1.5 0 0 1 6.5 10Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="15" r="1.2" fill="currentColor"/></svg></span>随机密码生成器</div>
+    <span class="privacy"><i class="dot" aria-hidden="true"></i>仅在此设备运行</span>
+  </header>
+  <section class="intro" aria-labelledby="title">
+    <p class="eyebrow">PASSWORD GENERATOR</p>
+    <h1 id="title">创建一个强密码</h1>
+    <p>自定义密码长度和字符组合，快速生成安全、难以猜测的随机密码。</p>
+  </section>
+  <section class="card" aria-label="密码生成器">
+    <div class="settings">
+      <div class="heading"><h2>生成设置</h2><span class="tag">无需安装 · 零依赖</span></div>
+      <label class="label" for="length-number"><span>密码长度</span><span class="number-wrap"><input id="length-number" type="number" min="4" max="128" value="20" inputmode="numeric"><span>位</span></span></label>
+      <input id="length-range" type="range" min="4" max="128" value="20" aria-label="调整密码长度">
+      <div class="range-ends" aria-hidden="true"><span>4</span><span>128</span></div>
+      <p class="subheading">包含的字符</p>
+      <div class="options">
+        <label class="option"><input type="checkbox" value="upper" checked><span>大写字母</span><small>A–Z</small></label>
+        <label class="option"><input type="checkbox" value="lower" checked><span>小写字母</span><small>a–z</small></label>
+        <label class="option"><input type="checkbox" value="numbers" checked><span>数字</span><small>0–9</small></label>
+        <label class="option"><input type="checkbox" value="symbols" checked><span>特殊符号</span><small>!@#$…</small></label>
+      </div>
+      <label class="toggle"><input id="exclude" type="checkbox" checked><span>排除易混淆字符（如 I、l、1、O、0）</span></label>
+      <button id="generate" class="primary" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4.8 16.5A8 8 0 0 0 18.9 12M4 17v-5h5M19.2 7.5A8 8 0 0 0 5.1 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>生成新密码</button>
+      <button id="generate-batch" class="secondary-action" type="button">批量生成 5 条</button>
+    </div>
+    <div class="result">
+      <div class="heading"><h2>你的随机密码</h2><span class="tag">即时生成</span></div>
+      <label class="result-label" for="password">点击下方按钮复制，或选中密码手动复制</label>
+      <div class="password-box"><input id="password" type="text" readonly spellcheck="false" autocomplete="off" aria-label="生成的随机密码"></div>
+      <button id="copy" class="copy" type="button" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>复制密码</span></button>
+      <div class="strength">
+        <div class="strength-overview"><div class="strength-summary"><span>密码强度估算</span><span id="strength-status" aria-live="polite">—</span></div><div class="strength-summary"><span>预计破解时间</span><span id="crack-time" aria-live="polite">—</span></div></div>
+        <div id="meter" class="meter" data-level="0" role="meter" aria-label="密码强度" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i></i><i></i><i></i><i></i></div>
+        <p id="strength-note">强度根据长度和所选字符范围估算。</p>
+      </div>
+      <p id="message" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <p class="footnote"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>密码由浏览器内置的安全随机数生成，不会发送到任何服务器。</p>
+  <section id="batch-section" class="list-card" aria-labelledby="batch-title" hidden>
+    <div class="heading"><h2 id="batch-title">本次批量生成</h2><span class="tag">共 5 条</span></div>
+    <ol id="batch-list" class="password-list" aria-live="polite"></ol>
+  </section>
+  <section class="list-card" aria-labelledby="history-title">
+    <div class="heading"><h2 id="history-title">最近生成</h2><button id="clear-history" class="secondary-action" type="button">清空历史</button></div>
+    <ul id="history-list" class="password-list" aria-live="polite"></ul>
+    <p id="history-empty" class="empty-list">暂时还没有历史密码。</p>
+  </section>
+  <p class="local-note">密码只存在本地浏览器，不会上传到任何服务器。</p>
+</main>
+<script>
+(() => {
+  "use strict";
+  const groups = {upper:"ABCDEFGHIJKLMNOPQRSTUVWXYZ",lower:"abcdefghijklmnopqrstuvwxyz",numbers:"0123456789",symbols:"!@#$%^&*()-_=+[]{};:,.?"};
+  const ambiguous = new Set(["I","l","1","O","0"]);
+  const numberInput = document.querySelector("#length-number");
+  const rangeInput = document.querySelector("#length-range");
+  const output = document.querySelector("#password");
+  const copyButton = document.querySelector("#copy");
+  const message = document.querySelector("#message");
+  const meter = document.querySelector("#meter");
+  const status = document.querySelector("#strength-status");
+  const note = document.querySelector("#strength-note");
+  const crackTime = document.querySelector("#crack-time");
+  const batchSection = document.querySelector("#batch-section");
+  const batchList = document.querySelector("#batch-list");
+  const historyList = document.querySelector("#history-list");
+  const historyEmpty = document.querySelector("#history-empty");
+  const clearHistoryButton = document.querySelector("#clear-history");
+  const historyKey = "password-generator-history-v1";
+  let historyEntries = loadHistory();
+
+  function randomIndex(max) {
+    const limit = Math.floor(256 / max) * max;
+    const byte = new Uint8Array(1);
+    do { crypto.getRandomValues(byte); } while (byte[0] >= limit);
+    return byte[0] % max;
+  }
+
+  function showError(reason) {
+    output.value = "";
+    copyButton.disabled = true;
+    meter.dataset.level = "0";
+    meter.setAttribute("aria-valuenow", "0");
+    status.textContent = "—";
+    crackTime.textContent = "—";
+    note.textContent = "强度根据长度和所选字符范围估算。";
+    message.textContent = reason;
+  }
+  function formatCrackTime(bits) {
+    const seconds = 2 ** (bits - 1) / 1e12;
+    if (!Number.isFinite(seconds)) return "极难估算";
+    if (seconds < 1) return "不足 1 秒";
+    if (seconds < 60) return "约 " + Math.round(seconds) + " 秒";
+    if (seconds < 3600) return "约 " + Math.round(seconds / 60) + " 分钟";
+    if (seconds < 86400) return "约 " + Math.round(seconds / 3600) + " 小时";
+    if (seconds < 365 * 86400) return "约 " + Math.round(seconds / 86400) + " 天";
+    const years = seconds / (365 * 86400);
+    if (years < 1e4) return "约 " + Math.round(years) + " 年";
+    if (years < 1e8) return "约 " + Math.round(years / 1e4) + " 万年";
+    if (years < 1e11) return "约 " + Math.round(years / 1e8) + " 亿年";
+    if (years < 1e12) return "约 " + Math.round(years / 1e11) + " 千亿年";
+    if (years < 1e16) return "约 " + Math.round(years / 1e12) + " 万亿年";
+    if (years < 1e20) return "约 " + Math.round(years / 1e16) + " 京年";
+    return "约 " + years.toExponential(1).replace("e+", " × 10^") + " 年";
+  }
+
+  function loadHistory() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(historyKey) || "[]");
+      return Array.isArray(saved) ? saved.filter((password) => typeof password === "string").slice(0, 10) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function appendPasswordRow(list, password, index, kind) {
+    const row = document.createElement("li");
+    const text = document.createElement("code");
+    text.className = "password-entry-text";
+    text.textContent = password;
+    const button = document.createElement("button");
+    button.className = "copy list-copy";
+    button.type = "button";
+    button.textContent = "复制";
+    button.setAttribute("aria-label", "复制" + kind + "第 " + (index + 1) + " 条密码");
+    button.addEventListener("click", () => copyText(password, button));
+    row.append(text, button);
+    list.append(row);
+  }
+
+  function renderHistory() {
+    historyList.replaceChildren();
+    historyEntries.forEach((password, index) => appendPasswordRow(historyList, password, index, "历史"));
+    historyEmpty.hidden = historyEntries.length !== 0;
+    clearHistoryButton.disabled = historyEntries.length === 0;
+  }
+
+  function recordPasswords(passwords) {
+    historyEntries = [...passwords, ...historyEntries].slice(0, 10);
+    try {
+      localStorage.setItem(historyKey, JSON.stringify(historyEntries));
+    } catch {
+      message.textContent = "浏览器无法保存历史记录，请检查本地存储设置。";
+    }
+    renderHistory();
+  }
+
+  async function copyText(password, button) {
+    try {
+      await navigator.clipboard.writeText(password);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = password;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.append(textarea);
+      textarea.select();
+      const copied = document.execCommand("copy");
+      textarea.remove();
+      if (!copied) {
+        message.textContent = "自动复制不可用，请选中密码后手动复制。";
+        return;
+      }
+    }
+    const originalText = button.textContent;
+    button.textContent = "已复制";
+    window.setTimeout(() => { button.textContent = originalText; }, 1400);
+  }
+
+  function makePassword({record = true} = {}) {
+    message.textContent = "";
+    const length = Number.parseInt(numberInput.value, 10);
+    const choices = [...document.querySelectorAll(".option input:checked")].map((input) => {
+      const chars = groups[input.value];
+      return document.querySelector("#exclude").checked
+        ? [...chars].filter((char) => !ambiguous.has(char)).join("")
+        : chars;
+    }).filter(Boolean);
+
+    if (!Number.isInteger(length) || length < 4 || length > 128) {
+      showError("请输入 4 到 128 之间的密码长度。");
+      return;
+    }
+    if (choices.length === 0) {
+      showError("请至少选择一种字符类型。");
+      return;
+    }
+    if (length < choices.length) {
+      showError("密码长度不能少于已选的字符类型数量（" + choices.length + "）。");
+      return;
+    }
+
+    try {
+      if (!globalThis.crypto || !crypto.getRandomValues) throw new Error("请使用支持安全随机数的现代浏览器。");
+      const pool = [...new Set(choices.join(""))];
+      const result = choices.map((set) => set[randomIndex(set.length)]);
+      while (result.length < length) result.push(pool[randomIndex(pool.length)]);
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = randomIndex(i + 1);
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      output.value = result.join("");
+      copyButton.disabled = false;
+      const bits = length * Math.log2(pool.length);
+      const level = bits < 40 ? 1 : bits < 60 ? 2 : bits < 90 ? 3 : 4;
+      meter.dataset.level = String(level);
+      meter.setAttribute("aria-valuenow", String(level));
+      status.textContent = ["","较弱","一般","较强","很强"][level];
+      crackTime.textContent = formatCrackTime(bits);
+      note.textContent = "字符范围约 " + pool.length + " 种，长度 " + length + " 位；破解时间按每秒 1 万亿次尝试估算，实际速度会有差异。";
+      if (record) recordPasswords([output.value]);
+      return output.value;
+    } catch (error) {
+      showError(error instanceof Error ? error.message : "生成失败，请重试。");
+      return null;
+    }
+  }
+
+  function sync(source, target) {
+    const parsed = Number.parseInt(source.value, 10);
+    const value = Number.isFinite(parsed) ? Math.max(4, Math.min(128, parsed)) : 20;
+    source.value = String(value);
+    target.value = String(value);
+  }
+
+  numberInput.addEventListener("change", () => sync(numberInput, rangeInput));
+  rangeInput.addEventListener("input", () => sync(rangeInput, numberInput));
+  document.querySelector("#generate").addEventListener("click", makePassword);
+  document.querySelector("#generate-batch").addEventListener("click", () => {
+    const passwords = [];
+    for (let i = 0; i < 5; i++) {
+      const password = makePassword({record: false});
+      if (!password) return;
+      passwords.push(password);
+    }
+    batchList.replaceChildren();
+    passwords.forEach((password, index) => appendPasswordRow(batchList, password, index, "批量生成"));
+    batchSection.hidden = false;
+    recordPasswords(passwords);
+  });
+  clearHistoryButton.addEventListener("click", () => {
+    historyEntries = [];
+    try {
+      localStorage.removeItem(historyKey);
+    } catch {
+      message.textContent = "无法清除浏览器中的历史记录，请检查本地存储设置。";
+    }
+    renderHistory();
+  });
+  document.querySelectorAll(".option input, #exclude").forEach((input) => input.addEventListener("change", () => {
+    if (output.value) makePassword();
+  }));
+
+  copyButton.addEventListener("click", async () => {
+    if (!output.value) return;
+    message.textContent = "";
+    try {
+      await navigator.clipboard.writeText(output.value);
+    } catch {
+      output.focus();
+      output.select();
+      if (!document.execCommand("copy")) {
+        message.textContent = "自动复制不可用，请选中密码后手动复制。";
+        return;
+      }
+    }
+    copyButton.querySelector("span").textContent = "已复制";
+    window.setTimeout(() => { copyButton.querySelector("span").textContent = "复制密码"; }, 1400);
+  });
+
+  renderHistory();
+  makePassword();
+})();
+</script>
+</body>
+</html>
+
